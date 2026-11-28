@@ -102,6 +102,7 @@ export interface DailyBudget {
 }
 
 export interface Expense {
+  createdAt?: string;
   payeeName?: string;
   formDate?: string;
   id: string;
@@ -250,6 +251,7 @@ export type TransactionType =
   | "Savings Withdrawal";
 
 export interface Transaction {
+  createdAt?: string;
   id: string;
   date: string;
   description: string;

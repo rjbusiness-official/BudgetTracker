@@ -208,7 +208,8 @@ export const buildTransactions = (state: BudgetState): Transaction[] => {
   }));
   const expenseTx: Transaction[] = state.expenses.map((expense) => ({
     id: "tx-" + expense.id,
-    date: expense.date,
+    date: expense.date.slice(0, 10),
+    createdAt: expense.createdAt ?? expense.date,
     description: expense.name,
     type: expense.billId ? "Bill Payment" : "Expense",
     category: expense.category,
@@ -267,7 +268,7 @@ export const buildTransactions = (state: BudgetState): Transaction[] => {
   }));
   const lendingTx: Transaction[] = (state.receivables || []).map(r => ({id:"tx-"+r.id,date:r.date,description:"Lent to " + r.borrowerName,type:"Receivable",category:"Receivables",person:r.person,amount:r.amount,cutoffId:r.cutoffId}));
   const repaymentTx: Transaction[] = (state.receivablePayments || []).map(p => ({id:"tx-"+p.id,date:p.date,description:"Repayment from " + (state.receivables?.find(r=>r.id===p.receivableId)?.borrowerName || "Borrower"),type:"Receivable Repayment",category:"Receivables",person:p.person,amount:p.amount,cutoffId:p.cutoffId}));
-  return [...incomeTx, ...expenseTx, ...debtTx, ...savingsTx, ...salarySavingsTx, ...allocationTx, ...transferTx, ...lendingTx, ...repaymentTx].sort((a, b) => b.date.localeCompare(a.date));
+  return [...incomeTx, ...expenseTx, ...debtTx, ...savingsTx, ...salarySavingsTx, ...allocationTx, ...transferTx, ...lendingTx, ...repaymentTx].sort((a, b) => (b.createdAt ?? b.date).localeCompare(a.createdAt ?? a.date));
 };
 
 export const amountIsValid = (value: number) => Number.isFinite(value) && value > 0 && Math.round(value * 100) === value * 100;

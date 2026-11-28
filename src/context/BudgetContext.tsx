@@ -338,7 +338,8 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addExpense = useCallback((expense: Omit<Expense, "id">) => {
-    setState((current) => recalculateSalarySavingsRecords(migrateLendingExpenses({ ...current, expenses: [{ ...expense, id: uid("expense") }, ...current.expenses] })));
+    const createdAt = new Date().toISOString();
+    setState((current) => recalculateSalarySavingsRecords(migrateLendingExpenses({ ...current, expenses: [{ ...expense, date: expense.date.slice(0, 10), createdAt, id: uid("expense") }, ...current.expenses] })));
   }, []);
 
   const updateExpense = useCallback((expense: Expense) => {

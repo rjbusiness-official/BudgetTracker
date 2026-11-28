@@ -13,5 +13,5 @@ export function normalizeExpenseTypes(types: string[]) {
 }
 
 export function expenseTypes(state: BudgetState): string[] {
-  return normalizeExpenseTypes(state.expenseTypes ?? defaultExpenseTypes);
+  return normalizeExpenseTypes(state.expenseTypes ?? defaultExpenseTypes).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 }
