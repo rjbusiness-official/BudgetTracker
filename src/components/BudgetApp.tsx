@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowDown, ArrowUp, ArrowRightLeft, CalendarDays, CheckCircl
 import type { LucideIcon } from "lucide-react";
 import { preventPageZoom } from "@/src/utils/zoom";
 import DashboardCharts from "./DashboardCharts";
+import { useCurrentBudgetMonth } from "@/src/utils/dashboardMonth";
 import ReceivablesPage, { ReceivablesSummary } from "./Receivables";
 import { TodayExpenses, MoneyInWorkflow } from "./MoneyWorkflow";
 import { SavingsPage, SavingsSettings } from "./Savings";
@@ -178,6 +179,8 @@ function BackToChoices() {
 function DashboardPage() {
   const { formatCurrency } = useAmountPrivacy();
   const { state } = useBudget();
+  const currentMonth = useCurrentBudgetMonth();
+  const monthlyExpenses = state.expenses.filter(expense => expense.date.startsWith(currentMonth));
   const [activityPage, setActivityPage] = useState(1);
   const transactions = buildTransactions(state);
   const activityPageCount = Math.max(1, Math.ceil(transactions.length / 5));
@@ -194,10 +197,10 @@ function DashboardPage() {
         "Ruru: " + formatCurrency(ruruRemaining),
         "Joselle: " + formatCurrency(joselleRemaining)
       ].join("\n")} icon={Wallet} tone="success" />
-      <SummaryCard label="This month Expense" value={formatCurrency(actualSpend(state.expenses))} helper={[
-        "Ruru: " + formatCurrency(actualSpend(state.expenses.filter(expense => expense.paidBy === "Ruru"))),
-        "Joselle: " + formatCurrency(actualSpend(state.expenses.filter(expense => expense.paidBy === "Joselle"))),
-        ...(state.expenses.some(expense => expense.paidBy === "Shared Money") ? ["Shared Money: " + formatCurrency(actualSpend(state.expenses.filter(expense => expense.paidBy === "Shared Money")))] : [])
+      <SummaryCard label="This month Expense" value={formatCurrency(actualSpend(monthlyExpenses))} helper={[
+        "Ruru: " + formatCurrency(actualSpend(monthlyExpenses.filter(expense => expense.paidBy === "Ruru"))),
+        "Joselle: " + formatCurrency(actualSpend(monthlyExpenses.filter(expense => expense.paidBy === "Joselle"))),
+        ...(monthlyExpenses.some(expense => expense.paidBy === "Shared Money") ? ["Shared Money: " + formatCurrency(actualSpend(monthlyExpenses.filter(expense => expense.paidBy === "Shared Money")))] : [])
       ].join("\n")} icon={TrendingDown} tone="danger" />
       <SummaryCard label="Available Balance" value={formatCurrency(balance)} helper="After allocations, expenses, debt payments, and savings" icon={Wallet} />
       <SummaryCard label="Savings" value={formatCurrency(totalSavings(state))} icon={PiggyBank} tone="accent" />
