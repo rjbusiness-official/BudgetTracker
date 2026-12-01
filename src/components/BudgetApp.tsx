@@ -181,6 +181,7 @@ function DashboardPage() {
   const { state } = useBudget();
   const currentMonth = useCurrentBudgetMonth();
   const monthlyExpenses = state.expenses.filter(expense => expense.date.startsWith(currentMonth));
+  const monthlySalaries = state.incomes.filter(income => income.date.startsWith(currentMonth) && (income.type === "Salary" || income.source === "Salary"));
   const [activityPage, setActivityPage] = useState(1);
   const transactions = buildTransactions(state);
   const activityPageCount = Math.max(1, Math.ceil(transactions.length / 5));
@@ -207,8 +208,8 @@ function DashboardPage() {
     </div>
     <DashboardCharts state={state} />
     <Panel>
-      <h2 className="text-lg font-semibold">Salary allocations</h2>
-      <div className="mt-4 grid gap-4">{state.incomes.filter(income => income.type === "Salary" || income.source === "Salary").slice().sort((a,b) => b.date.localeCompare(a.date)).map(income => {
+      <h2 className="text-lg font-semibold">This month's salary allocations</h2>
+      <div className="mt-4 grid gap-4">{monthlySalaries.slice().sort((a,b) => b.date.localeCompare(a.date)).map(income => {
         const summary = salaryAllocationSummary(state, income.id);
         const allocations = state.salaryAllocations.filter(item => item.incomeId === income.id);
         const payments = state.debtPayments.filter(item => item.incomeId === income.id);
@@ -217,7 +218,7 @@ function DashboardPage() {
           <div className="mt-3 grid gap-2 text-sm">{allocations.map(item => <MoneyRow key={item.id} label={item.category.replace(/^(bill:|wish:)/, "")} value={item.amount}/>)}{payments.map(payment => <MoneyRow key={payment.id} label={(state.debts.find(debt => debt.id === payment.debtId)?.name || "Debt") + " payment"} value={payment.amount}/>)}<MoneyRow label="Total allocated" value={summary.allocated} strong/><MoneyRow label="Salary remaining after allocation" value={summary.remaining}/></div>
         </div>;
       })}</div>
-      {!state.incomes.some(income => income.type === "Salary" || income.source === "Salary") && <p className="mt-3 text-sm text-slate-500">Save a salary allocation to see the breakdown here.</p>}
+      {!monthlySalaries.length && <p className="mt-3 text-sm text-slate-500">No salary allocations for this month yet.</p>}
     </Panel>
     <ReceivablesSummary activeOnly />
     <WalletBalances />
